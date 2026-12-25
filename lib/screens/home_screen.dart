@@ -20,7 +20,7 @@ class HomeScreen extends StatefulWidget {
 
 class HomeScreenState extends State<HomeScreen> with RouteAware {
   int _recentKey = 0;
-  Set<DateTime> _readDays = {};  // 추가
+  Set<DateTime> _readDays = {}; // 추가
 
   /// 다른 탭에서 홈으로 돌아올 때 셸이 호출 — 읽기 현황/최근 기록 갱신
   void refresh() {
@@ -35,19 +35,27 @@ class HomeScreenState extends State<HomeScreen> with RouteAware {
   }
 
   Future<void> _onDayTap(DateTime day, bool isChecked) async {
+    if (!isChecked) return;
+
     final recents = await RecentReadService.getAll();
-    if (recents.isEmpty) {
+    final selectedDay = DateTime(day.year, day.month, day.day);
+    final dayRecents = recents.where((item) {
+      final readAt = DateTime.fromMillisecondsSinceEpoch(item.timestamp);
+      return DateTime(readAt.year, readAt.month, readAt.day) == selectedDay;
+    }).toList();
+
+    if (dayRecents.isEmpty) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('최근 읽은 기록이 없어요'),
+        SnackBar(
+          content: Text('${day.month}월 ${day.day}일 기록을 최근 읽기에서 찾을 수 없어요'),
           duration: Duration(seconds: 2),
         ),
       );
       return;
     }
 
-    final latest = recents.first;
+    final latest = dayRecents.first;
     final allBooks = [...oldTestament, ...newTestament];
     final book = allBooks.cast<BibleBookModel?>().firstWhere(
       (b) => b!.number == latest.bookNumber,
@@ -62,7 +70,7 @@ class HomeScreenState extends State<HomeScreen> with RouteAware {
       ),
     );
     _loadReadDays();
-    setState(() => _recentKey++);
+    if (mounted) setState(() => _recentKey++);
   }
 
   @override
