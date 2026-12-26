@@ -79,7 +79,9 @@ class WeeklyReadingWidget extends StatelessWidget {
                 isPast: isPast,
                 cs: cs,
                 tt: tt,
-                onTap: onDayTap != null ? () => onDayTap!(day, isChecked) : null,
+                onTap: onDayTap != null && isChecked
+                    ? () => onDayTap!(day, isChecked)
+                    : null,
               );
             }),
           ),
@@ -137,42 +139,42 @@ class _DayBadge extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 요일 라벨
-        Text(
-          label,
-          style: tt.labelSmall!.copyWith(
-            color: isToday ? cs.primary : cs.onSurface.withValues(alpha: 0.5),
-            fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 요일 라벨
+          Text(
+            label,
+            style: tt.labelSmall!.copyWith(
+              color: isToday ? cs.primary : cs.onSurface.withValues(alpha: 0.5),
+              fontWeight: isToday ? FontWeight.w600 : FontWeight.normal,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
+          const SizedBox(height: 4),
 
-        // 원형 날짜 뱃지
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: circleBg,
-            shape: BoxShape.circle,
-            // 오늘 테두리 강조
-            border: isToday && !isChecked
-                ? Border.all(color: cs.primary, width: 1.5)
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: isChecked
-              ? Icon(Icons.check, size: 16, color: circleText)
-              : Text(
-                  '$date',
-                  style: tt.labelMedium!.copyWith(
-                    color: circleText,
-                    fontWeight: isToday ? FontWeight.w700 : FontWeight.normal,
+          // 원형 날짜 뱃지
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: circleBg,
+              shape: BoxShape.circle,
+              // 오늘 테두리 강조
+              border: isToday && !isChecked
+                  ? Border.all(color: cs.primary, width: 1.5)
+                  : null,
+            ),
+            alignment: Alignment.center,
+            child: isChecked
+                ? Icon(Icons.check, size: 16, color: circleText)
+                : Text(
+                    '$date',
+                    style: tt.labelMedium!.copyWith(
+                      color: circleText,
+                      fontWeight: isToday ? FontWeight.w700 : FontWeight.normal,
+                    ),
                   ),
-                ),
-        ),
-      ],
+          ),
+        ],
       ),
     );
   }

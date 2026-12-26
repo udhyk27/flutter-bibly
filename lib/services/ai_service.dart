@@ -16,7 +16,8 @@ class _CachedStory {
 
 class AiService {
   static const String _askBibleUrl = 'https://askbible-r7wxadmqnq-uc.a.run.app';
-  static const String _getBibleStoryUrl = 'https://getbiblestory-r7wxadmqnq-uc.a.run.app';
+  static const String _getBibleStoryUrl =
+      'https://getbiblestory-r7wxadmqnq-uc.a.run.app';
 
   // 캐시 저장소
   static final Map<String, _CachedStory> _storyCache = {};
@@ -39,19 +40,21 @@ class AiService {
   static Future<BibleStoryModel> getBibleStory(String bookName) async {
     // 캐시 확인 - 1시간 이내면 캐시 반환
     final cached = _storyCache[bookName];
-    if (cached != null && DateTime.now().difference(cached.fetchedAt).inHours < 1) {
+    if (cached != null &&
+        DateTime.now().difference(cached.fetchedAt).inHours < 1) {
       debugPrint('getBibleStory 캐시 사용: $bookName');
       return cached.story;
     }
 
-    final response = await http.post(
-      Uri.parse(_getBibleStoryUrl),
-      headers: await _headers(),
-      body: jsonEncode({'bookName': bookName}),
-    ).timeout(const Duration(seconds: 30));
+    final response = await http
+        .post(
+          Uri.parse(_getBibleStoryUrl),
+          headers: await _headers(),
+          body: jsonEncode({'bookName': bookName}),
+        )
+        .timeout(const Duration(seconds: 30));
 
     debugPrint('getBibleStory 상태코드: ${response.statusCode}');
-    debugPrint('getBibleStory 응답: ${response.body}');
 
     if (response.statusCode == 200) {
       final data = jsonDecode(utf8.decode(response.bodyBytes));
@@ -70,14 +73,16 @@ class AiService {
   }
 
   static Future<String> askVerse(String verseText) async {
-    final response = await http.post(
-      Uri.parse(_askBibleUrl),
-      headers: await _headers(),
-      body: jsonEncode({
-        'verse': verseText,
-        'question': '이 구절을 2~3문장으로 간결하게 설명해주세요.',
-      }),
-    ).timeout(const Duration(seconds: 30));
+    final response = await http
+        .post(
+          Uri.parse(_askBibleUrl),
+          headers: await _headers(),
+          body: jsonEncode({
+            'verse': verseText,
+            'question': '이 구절을 2~3문장으로 간결하게 설명해주세요.',
+          }),
+        )
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(utf8.decode(response.bodyBytes));
@@ -96,14 +101,13 @@ class AiService {
     required String question,
   }) async {
     // AI 모델은 서버(Remote Config)에서 결정하므로 클라이언트에서 보내지 않는다.
-    final response = await http.post(
-      Uri.parse(_askBibleUrl),
-      headers: await _headers(),
-      body: jsonEncode({
-        'verse': verse,
-        'question': question,
-      }),
-    ).timeout(const Duration(seconds: 30));
+    final response = await http
+        .post(
+          Uri.parse(_askBibleUrl),
+          headers: await _headers(),
+          body: jsonEncode({'verse': verse, 'question': question}),
+        )
+        .timeout(const Duration(seconds: 30));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(utf8.decode(response.bodyBytes));

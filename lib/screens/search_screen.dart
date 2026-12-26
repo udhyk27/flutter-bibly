@@ -14,14 +14,14 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
-  final _focusNode  = FocusNode();
+  final _focusNode = FocusNode();
 
-  List<_SearchResult> _results       = [];
-  bool                _searched      = false;
-  bool                _loading       = false;
-  bool                _prefetching   = false;
-  int                 _prefetchDone  = 0;
-  int                 _prefetchTotal = 0;
+  List<_SearchResult> _results = [];
+  bool _searched = false;
+  bool _loading = false;
+  bool _prefetching = false;
+  int _prefetchDone = 0;
+  int _prefetchTotal = 0;
 
   @override
   void initState() {
@@ -34,13 +34,17 @@ class _SearchScreenState extends State<SearchScreen> {
   Future<void> _startPrefetch() async {
     if (_prefetching) return;
     setState(() {
-      _prefetching   = true;
-      _prefetchDone  = 0;
+      _prefetching = true;
+      _prefetchDone = 0;
       _prefetchTotal = 0;
     });
     await BiblePrefetchService.prefetchAll(
       onProgress: (done, total) {
-        if (mounted) setState(() { _prefetchDone = done; _prefetchTotal = total; });
+        if (mounted)
+          setState(() {
+            _prefetchDone = done;
+            _prefetchTotal = total;
+          });
       },
     );
     if (mounted) setState(() => _prefetching = false);
@@ -57,10 +61,13 @@ class _SearchScreenState extends State<SearchScreen> {
     final q = query.trim();
     if (q.isEmpty) return;
 
-    setState(() { _loading = true; _searched = true; });
+    setState(() {
+      _loading = true;
+      _searched = true;
+    });
 
     final results = <_SearchResult>[];
-    final box     = Hive.box('bible_cache');
+    final box = Hive.box('bible_cache');
     final allBooks = [...oldTestament, ...newTestament];
 
     for (final key in box.keys) {
@@ -69,7 +76,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
       try {
         // 키 형식: "korean-{bookNumber}-{chapter}"
-        final parts      = (key as String).split('-');
+        final parts = (key as String).split('-');
         if (parts.length < 3) continue;
 
         final bookNumber = int.tryParse(parts[1]);
@@ -78,27 +85,34 @@ class _SearchScreenState extends State<SearchScreen> {
 
         // 책 정보를 키에서 파싱 (fromJson의 book 필드 신뢰 안 함)
         final book = allBooks.firstWhere(
-              (b) => b.number == bookNumber,
+          (b) => b.number == bookNumber,
           orElse: () => const BibleBookModel(
-            number: 0, id: '', name: '', nameLong: '',
-            englishName: '', genre: '', totalChapters: 0,
+            number: 0,
+            id: '',
+            name: '',
+            nameLong: '',
+            englishName: '',
+            genre: '',
+            totalChapters: 0,
           ),
         );
         if (book.number == 0) continue;
 
         // 절 목록만 파싱
-        final data    = jsonDecode(raw as String) as Map<String, dynamic>;
+        final data = jsonDecode(raw as String) as Map<String, dynamic>;
         final chapter = BibleChapterModel.fromJson(data);
 
         for (final verse in chapter.verses) {
           if (verse.text.contains(q)) {
-            results.add(_SearchResult(
-              book:    book,
-              chapter: chapterNum,
-              verse:   verse.verse,
-              text:    verse.text,
-              query:   q,
-            ));
+            results.add(
+              _SearchResult(
+                book: book,
+                chapter: chapterNum,
+                verse: verse.verse,
+                text: verse.text,
+                query: q,
+              ),
+            );
           }
         }
       } catch (e) {
@@ -116,7 +130,13 @@ class _SearchScreenState extends State<SearchScreen> {
       return a.verse.compareTo(b.verse);
     });
 
-    setState(() { _results = results; _loading = false; });
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _results = results;
+      _loading = false;
+    });
   }
 
   @override
@@ -135,8 +155,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: Icon(Icons.arrow_back_ios,
-                        size: 18, color: cs.primary),
+                    child: Icon(
+                      Icons.arrow_back_ios,
+                      size: 18,
+                      color: cs.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -147,34 +170,39 @@ class _SearchScreenState extends State<SearchScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: TextField(
-                        controller:      _controller,
-                        focusNode:       _focusNode,
+                        controller: _controller,
+                        focusNode: _focusNode,
                         textInputAction: TextInputAction.search,
-                        onSubmitted:     _search,
-                        style: TextStyle(
-                            fontSize: 14, color: cs.onSurface),
+                        onSubmitted: _search,
+                        style: TextStyle(fontSize: 14, color: cs.onSurface),
                         decoration: InputDecoration(
                           hintText: '키워드를 입력하세요',
-                          hintStyle: TextStyle(
-                              fontSize: 14, color: cs.outline),
-                          prefixIcon: Icon(Icons.search,
-                              size: 18, color: cs.secondary),
+                          hintStyle: TextStyle(fontSize: 14, color: cs.outline),
+                          prefixIcon: Icon(
+                            Icons.search,
+                            size: 18,
+                            color: cs.secondary,
+                          ),
                           suffixIcon: _controller.text.isNotEmpty
                               ? GestureDetector(
-                            onTap: () {
-                              _controller.clear();
-                              setState(() {
-                                _results  = [];
-                                _searched = false;
-                              });
-                            },
-                            child: Icon(Icons.close,
-                                size: 16, color: cs.secondary),
-                          )
+                                  onTap: () {
+                                    _controller.clear();
+                                    setState(() {
+                                      _results = [];
+                                      _searched = false;
+                                    });
+                                  },
+                                  child: Icon(
+                                    Icons.close,
+                                    size: 16,
+                                    color: cs.secondary,
+                                  ),
+                                )
                               : null,
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(
-                              vertical: 12),
+                            vertical: 12,
+                          ),
                         ),
                         onChanged: (v) => setState(() {}),
                       ),
@@ -185,19 +213,20 @@ class _SearchScreenState extends State<SearchScreen> {
                     onTap: () => _search(_controller.text),
                     child: Container(
                       height: 42,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: cs.primary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Center(
-                        child: Text('검색',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: cs.onPrimary,
-                            )),
+                        child: Text(
+                          '검색',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: cs.onPrimary,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -209,48 +238,44 @@ class _SearchScreenState extends State<SearchScreen> {
             // 결과
             Expanded(
               child: _loading
-                  ? Center(
-                  child: CircularProgressIndicator(
-                      color: cs.primary))
+                  ? Center(child: CircularProgressIndicator(color: cs.primary))
                   : !_searched
                   ? _HintView(
-                      prefetching:   _prefetching,
-                      prefetchDone:  _prefetchDone,
+                      prefetching: _prefetching,
+                      prefetchDone: _prefetchDone,
                       prefetchTotal: _prefetchTotal,
-                      onPrefetch:    _startPrefetch,
+                      onPrefetch: _startPrefetch,
                     )
                   : _results.isEmpty
                   ? _EmptyView(
-                      query:         _controller.text,
-                      prefetching:   _prefetching,
-                      prefetchDone:  _prefetchDone,
+                      query: _controller.text,
+                      prefetching: _prefetching,
+                      prefetchDone: _prefetchDone,
                       prefetchTotal: _prefetchTotal,
-                      onPrefetch:    _startPrefetch,
+                      onPrefetch: _startPrefetch,
                     )
                   : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        20, 14, 20, 8),
-                    child: Text(
-                      '${_results.length}개의 결과',
-                      style: tt.labelMedium,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+                          child: Text(
+                            '${_results.length}개의 결과',
+                            style: tt.labelMedium,
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+                            itemCount: _results.length,
+                            separatorBuilder: (_, _) =>
+                                Divider(height: 1, color: cs.outline),
+                            itemBuilder: (context, index) =>
+                                _ResultRow(result: _results[index]),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Expanded(
-                    child: ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                          20, 0, 20, 40),
-                      itemCount: _results.length,
-                      separatorBuilder: (_, _) =>
-                          Divider(height: 1, color: cs.outline),
-                      itemBuilder: (context, index) =>
-                          _ResultRow(result: _results[index]),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         ),
@@ -274,8 +299,8 @@ class _ResultRow extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder: (_) => BibleReadingScreen(
-            book:               result.book,
-            chapterNumber:      result.chapter,
+            book: result.book,
+            chapterNumber: result.chapter,
             initialVerseNumber: result.verse,
           ),
         ),
@@ -289,7 +314,9 @@ class _ResultRow extends StatelessWidget {
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 3),
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: cs.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(6),
@@ -308,11 +335,7 @@ class _ResultRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            _HighlightText(
-              text:  result.text,
-              query: result.query,
-              cs:    cs,
-            ),
+            _HighlightText(text: result.text, query: result.query, cs: cs),
           ],
         ),
       ),
@@ -322,8 +345,8 @@ class _ResultRow extends StatelessWidget {
 
 // ── 키워드 하이라이트 ────────────────────────────────
 class _HighlightText extends StatelessWidget {
-  final String      text;
-  final String      query;
+  final String text;
+  final String query;
   final ColorScheme cs;
 
   const _HighlightText({
@@ -335,15 +358,16 @@ class _HighlightText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (query.isEmpty) {
-      return Text(text,
-          style: TextStyle(
-              fontSize: 14, color: cs.onSurface, height: 1.6));
+      return Text(
+        text,
+        style: TextStyle(fontSize: 14, color: cs.onSurface, height: 1.6),
+      );
     }
 
-    final spans  = <TextSpan>[];
-    final lower  = text.toLowerCase();
+    final spans = <TextSpan>[];
+    final lower = text.toLowerCase();
     final qLower = query.toLowerCase();
-    int   start  = 0;
+    int start = 0;
 
     while (true) {
       final idx = lower.indexOf(qLower, start);
@@ -354,21 +378,22 @@ class _HighlightText extends StatelessWidget {
       if (idx > start) {
         spans.add(TextSpan(text: text.substring(start, idx)));
       }
-      spans.add(TextSpan(
-        text: text.substring(idx, idx + query.length),
-        style: TextStyle(
-          color:           cs.primary,
-          fontWeight:      FontWeight.w700,
-          backgroundColor: cs.primary.withValues(alpha: 0.1),
+      spans.add(
+        TextSpan(
+          text: text.substring(idx, idx + query.length),
+          style: TextStyle(
+            color: cs.primary,
+            fontWeight: FontWeight.w700,
+            backgroundColor: cs.primary.withValues(alpha: 0.1),
+          ),
         ),
-      ));
+      );
       start = idx + query.length;
     }
 
     return RichText(
       text: TextSpan(
-        style: TextStyle(
-            fontSize: 14, color: cs.onSurface, height: 1.6),
+        style: TextStyle(fontSize: 14, color: cs.onSurface, height: 1.6),
         children: spans,
       ),
     );
@@ -377,9 +402,9 @@ class _HighlightText extends StatelessWidget {
 
 // ── 초기 안내 ────────────────────────────────────────
 class _HintView extends StatelessWidget {
-  final bool         prefetching;
-  final int          prefetchDone;
-  final int          prefetchTotal;
+  final bool prefetching;
+  final int prefetchDone;
+  final int prefetchTotal;
   final VoidCallback onPrefetch;
 
   const _HintView({
@@ -400,17 +425,21 @@ class _HintView extends StatelessWidget {
           children: [
             Icon(Icons.search, size: 48, color: cs.outline),
             const SizedBox(height: 12),
-            Text('말씀을 검색해보세요',
-                style: TextStyle(fontSize: 15, color: cs.onSurface)),
+            Text(
+              '말씀을 검색해보세요',
+              style: TextStyle(fontSize: 15, color: cs.onSurface),
+            ),
             const SizedBox(height: 6),
-            Text('캐시된 장에서 검색됩니다',
-                style: TextStyle(fontSize: 12, color: cs.secondary)),
+            Text(
+              '캐시된 장에서 검색됩니다',
+              style: TextStyle(fontSize: 12, color: cs.secondary),
+            ),
             const SizedBox(height: 20),
             _PrefetchButton(
-              prefetching:   prefetching,
-              prefetchDone:  prefetchDone,
+              prefetching: prefetching,
+              prefetchDone: prefetchDone,
               prefetchTotal: prefetchTotal,
-              onPrefetch:    onPrefetch,
+              onPrefetch: onPrefetch,
             ),
           ],
         ),
@@ -421,10 +450,10 @@ class _HintView extends StatelessWidget {
 
 // ── 결과 없음 ────────────────────────────────────────
 class _EmptyView extends StatelessWidget {
-  final String       query;
-  final bool         prefetching;
-  final int          prefetchDone;
-  final int          prefetchTotal;
+  final String query;
+  final bool prefetching;
+  final int prefetchDone;
+  final int prefetchTotal;
   final VoidCallback onPrefetch;
 
   const _EmptyView({
@@ -446,18 +475,22 @@ class _EmptyView extends StatelessWidget {
           children: [
             Icon(Icons.search_off, size: 48, color: cs.outline),
             const SizedBox(height: 12),
-            Text('"$query" 검색 결과가 없어요',
-                style: TextStyle(fontSize: 15, color: cs.onSurface)),
+            Text(
+              '"$query" 검색 결과가 없어요',
+              style: TextStyle(fontSize: 15, color: cs.onSurface),
+            ),
             const SizedBox(height: 6),
-            Text('전체 성경을 다운로드하면 더 넓게 검색할 수 있어요',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: cs.secondary)),
+            Text(
+              '전체 성경을 다운로드하면 더 넓게 검색할 수 있어요',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 12, color: cs.secondary),
+            ),
             const SizedBox(height: 20),
             _PrefetchButton(
-              prefetching:   prefetching,
-              prefetchDone:  prefetchDone,
+              prefetching: prefetching,
+              prefetchDone: prefetchDone,
               prefetchTotal: prefetchTotal,
-              onPrefetch:    onPrefetch,
+              onPrefetch: onPrefetch,
             ),
           ],
         ),
@@ -468,9 +501,9 @@ class _EmptyView extends StatelessWidget {
 
 // ── 전체 다운로드 버튼 ────────────────────────────────
 class _PrefetchButton extends StatelessWidget {
-  final bool         prefetching;
-  final int          prefetchDone;
-  final int          prefetchTotal;
+  final bool prefetching;
+  final int prefetchDone;
+  final int prefetchTotal;
   final VoidCallback onPrefetch;
 
   const _PrefetchButton({
@@ -485,18 +518,16 @@ class _PrefetchButton extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     if (prefetching) {
-      final progress = prefetchTotal > 0
-          ? prefetchDone / prefetchTotal
-          : 0.0;
+      final progress = prefetchTotal > 0 ? prefetchDone / prefetchTotal : 0.0;
       return Column(
         children: [
           SizedBox(
             width: 220,
             child: LinearProgressIndicator(
-              value:            progress,
-              backgroundColor:  cs.surfaceContainerHighest,
-              color:            cs.primary,
-              borderRadius:     BorderRadius.circular(4),
+              value: progress,
+              backgroundColor: cs.surfaceContainerHighest,
+              color: cs.primary,
+              borderRadius: BorderRadius.circular(4),
             ),
           ),
           const SizedBox(height: 8),
@@ -515,8 +546,10 @@ class _PrefetchButton extends StatelessWidget {
         children: [
           Icon(Icons.check_circle_outline, size: 14, color: cs.primary),
           const SizedBox(width: 4),
-          Text('전체 성경 다운로드 완료',
-              style: TextStyle(fontSize: 12, color: cs.primary)),
+          Text(
+            '전체 성경 다운로드 완료',
+            style: TextStyle(fontSize: 12, color: cs.primary),
+          ),
         ],
       );
     }
@@ -537,10 +570,10 @@ class _PrefetchButton extends StatelessWidget {
 // ── 검색 결과 모델 ───────────────────────────────────
 class _SearchResult {
   final BibleBookModel book;
-  final int            chapter;
-  final int            verse;
-  final String         text;
-  final String         query;
+  final int chapter;
+  final int verse;
+  final String text;
+  final String query;
 
   const _SearchResult({
     required this.book,
