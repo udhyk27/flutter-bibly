@@ -40,11 +40,12 @@ class _SearchScreenState extends State<SearchScreen> {
     });
     await BiblePrefetchService.prefetchAll(
       onProgress: (done, total) {
-        if (mounted)
+        if (mounted) {
           setState(() {
             _prefetchDone = done;
             _prefetchTotal = total;
           });
+        }
       },
     );
     if (mounted) setState(() => _prefetching = false);
