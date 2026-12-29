@@ -115,15 +115,18 @@ class _SettingsCard extends StatelessWidget {
 
 // ── 설정 행 ──────────────────────────────────────────
 class _SettingsRow extends StatelessWidget {
-  final IconData      icon;
-  final String        label;
-  final String?       subLabel;
-  final Widget?       trailing;
+  final IconData icon;
+  final String label;
+  final String? subLabel;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   const _SettingsRow({
-    required this.icon, required this.label,
-    this.subLabel, this.trailing, this.onTap,
+    required this.icon,
+    required this.label,
+    this.subLabel,
+    this.trailing,
+    this.onTap,
   });
 
   @override
@@ -140,7 +143,8 @@ class _SettingsRow extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 32, height: 32,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
@@ -170,15 +174,18 @@ class _SettingsRow extends StatelessWidget {
 
 // ── 마지막 행 (보더 없음) ──────────────────────────────
 class _SettingsRowLast extends StatelessWidget {
-  final IconData      icon;
-  final String        label;
-  final String?       subLabel;
-  final Widget?       trailing;
+  final IconData icon;
+  final String label;
+  final String? subLabel;
+  final Widget? trailing;
   final VoidCallback? onTap;
 
   const _SettingsRowLast({
-    required this.icon, required this.label,
-    this.subLabel, this.trailing, this.onTap,
+    required this.icon,
+    required this.label,
+    this.subLabel,
+    this.trailing,
+    this.onTap,
   });
 
   @override
@@ -191,7 +198,8 @@ class _SettingsRowLast extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 32, height: 32,
+              width: 32,
+              height: 32,
               decoration: BoxDecoration(
                 color: cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
@@ -203,12 +211,16 @@ class _SettingsRowLast extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label,
-                      style: TextStyle(fontSize: 14, color: cs.onSurface)),
+                  Text(
+                    label,
+                    style: TextStyle(fontSize: 14, color: cs.onSurface),
+                  ),
                   if (subLabel != null) ...[
                     const SizedBox(height: 2),
-                    Text(subLabel!,
-                        style: TextStyle(fontSize: 11, color: cs.secondary)),
+                    Text(
+                      subLabel!,
+                      style: TextStyle(fontSize: 11, color: cs.secondary),
+                    ),
                   ],
                 ],
               ),
@@ -233,8 +245,10 @@ class _ThemeSelector extends StatelessWidget {
           label: '세이지 & 크림',
           desc: '따뜻하고 자연스러운 녹색 계열',
           colors: const [
-            Color(0xFF4A7A42), Color(0xFFE8F0E4),
-            Color(0xFFC8A97A), Color(0xFFF5F7F2),
+            Color(0xFF4A7A42),
+            Color(0xFFE8F0E4),
+            Color(0xFFC8A97A),
+            Color(0xFFF5F7F2),
           ],
           isSelected: themeProvider.themeType == AppThemeType.sage,
           onTap: () => themeProvider.setTheme(AppThemeType.sage),
@@ -244,8 +258,10 @@ class _ThemeSelector extends StatelessWidget {
           label: '블루그레이 & 오프화이트',
           desc: '단정하고 신뢰감 있는 블루 계열',
           colors: const [
-            Color(0xFF4A6E96), Color(0xFFE2E8F2),
-            Color(0xFFB8A890), Color(0xFFF4F6F9),
+            Color(0xFF4A6E96),
+            Color(0xFFE2E8F2),
+            Color(0xFFB8A890),
+            Color(0xFFF4F6F9),
           ],
           isSelected: themeProvider.themeType == AppThemeType.blueGray,
           onTap: () => themeProvider.setTheme(AppThemeType.blueGray),
@@ -255,8 +271,10 @@ class _ThemeSelector extends StatelessWidget {
           label: '양피지 & 세피아',
           desc: '고전 성경책의 따뜻한 크림 계열',
           colors: const [
-            Color(0xFF7B1D1D), Color(0xFFEDE4CC),
-            Color(0xFFA0804A), Color(0xFFF5EFE0),
+            Color(0xFF7B1D1D),
+            Color(0xFFEDE4CC),
+            Color(0xFFA0804A),
+            Color(0xFFF5EFE0),
           ],
           isSelected: themeProvider.themeType == AppThemeType.parchment,
           onTap: () => themeProvider.setTheme(AppThemeType.parchment),
@@ -274,22 +292,24 @@ class _ThemeSelector extends StatelessWidget {
           isSelected: themeProvider.themeType == AppThemeType.softDark,
           onTap: () => themeProvider.setTheme(AppThemeType.softDark),
         ),
-
       ],
     );
   }
 }
 
 class _ThemeCard extends StatelessWidget {
-  final String       label;
-  final String       desc;
-  final List<Color>  colors;
-  final bool         isSelected;
+  final String label;
+  final String desc;
+  final List<Color> colors;
+  final bool isSelected;
   final VoidCallback onTap;
 
   const _ThemeCard({
-    required this.label, required this.desc,
-    required this.colors, required this.isSelected, required this.onTap,
+    required this.label,
+    required this.desc,
+    required this.colors,
+    required this.isSelected,
+    required this.onTap,
   });
 
   @override
@@ -312,15 +332,20 @@ class _ThemeCard extends StatelessWidget {
         child: Row(
           children: [
             Row(
-              children: colors.map((c) => Container(
-                width: 22, height: 22,
-                margin: const EdgeInsets.only(right: 5),
-                decoration: BoxDecoration(
-                  color: c,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: cs.outline, width: 0.5),
-                ),
-              )).toList(),
+              children: colors
+                  .map(
+                    (c) => Container(
+                      width: 22,
+                      height: 22,
+                      margin: const EdgeInsets.only(right: 5),
+                      decoration: BoxDecoration(
+                        color: c,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: cs.outline, width: 0.5),
+                      ),
+                    ),
+                  )
+                  .toList(),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -328,7 +353,7 @@ class _ThemeCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: tt.titleSmall),
-                  Text(desc,  style: tt.labelMedium),
+                  Text(desc, style: tt.labelMedium),
                 ],
               ),
             ),
@@ -348,7 +373,7 @@ class _ThemeCard extends StatelessWidget {
 class _ReadingSettings extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final cs       = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final settings = context.watch<ReadingSettings>();
 
     return _SettingsCard(
@@ -362,23 +387,33 @@ class _ReadingSettings extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 32, height: 32,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.text_fields_outlined,
-                        size: 16, color: cs.primary),
+                    child: Icon(
+                      Icons.text_fields_outlined,
+                      size: 16,
+                      color: cs.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  Text('글씨 크기',
-                      style: TextStyle(fontSize: 14, color: cs.onSurface)),
+                  Text(
+                    '글씨 크기',
+                    style: TextStyle(fontSize: 14, color: cs.onSurface),
+                  ),
                 ],
               ),
-              Text('${settings.fontSize.toInt()}px',
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500,
-                      color: cs.primary)),
+              Text(
+                '${settings.fontSize.toInt()}px',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: cs.primary,
+                ),
+              ),
             ],
           ),
         ),
@@ -390,17 +425,23 @@ class _ReadingSettings extends StatelessWidget {
               Expanded(
                 child: Slider(
                   value: settings.fontSize,
-                  min: 12, max: 26, divisions: 7,
+                  min: 12,
+                  max: 26,
+                  divisions: 7,
                   activeColor: cs.primary,
                   inactiveColor: cs.surfaceContainerHighest,
                   onChanged: (v) =>
                       context.read<ReadingSettings>().setFontSize(v),
                 ),
               ),
-              Text('가',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w500,
-                      color: cs.secondary)),
+              Text(
+                '가',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                  color: cs.secondary,
+                ),
+              ),
             ],
           ),
         ),
@@ -414,23 +455,33 @@ class _ReadingSettings extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    width: 32, height: 32,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: Icon(Icons.format_line_spacing,
-                        size: 16, color: cs.primary),
+                    child: Icon(
+                      Icons.format_line_spacing,
+                      size: 16,
+                      color: cs.primary,
+                    ),
                   ),
                   const SizedBox(width: 12),
-                  Text('줄 간격',
-                      style: TextStyle(fontSize: 14, color: cs.onSurface)),
+                  Text(
+                    '줄 간격',
+                    style: TextStyle(fontSize: 14, color: cs.onSurface),
+                  ),
                 ],
               ),
-              Text(settings.lineHeight.toStringAsFixed(1),
-                  style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w500,
-                      color: cs.primary)),
+              Text(
+                settings.lineHeight.toStringAsFixed(1),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: cs.primary,
+                ),
+              ),
             ],
           ),
         ),
@@ -438,11 +489,12 @@ class _ReadingSettings extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
           child: Slider(
             value: settings.lineHeight,
-            min: 1.4, max: 2.4, divisions: 5,
+            min: 1.4,
+            max: 2.4,
+            divisions: 5,
             activeColor: cs.primary,
             inactiveColor: cs.surfaceContainerHighest,
-            onChanged: (v) =>
-                context.read<ReadingSettings>().setLineHeight(v),
+            onChanged: (v) => context.read<ReadingSettings>().setLineHeight(v),
           ),
         ),
 
@@ -478,8 +530,8 @@ class _ReadingSettings extends StatelessWidget {
 // ── 성경 설정 ──────────────────────────────────────────
 // 번역본·언어를 Provider 에 저장합니다.
 class _BibleSettings extends StatelessWidget {
-  static const _translations = ['개역개정', '개역한글', '새번역', 'KJV', 'NIV', 'ESV'];
-  static const _languages    = ['한국어', 'English', '日本語', 'Español', 'Português'];
+  static const _translations = ['개역성경', 'KJV', 'WEB', 'ASV', '文語訳 (1953)'];
+  static const _languages = ['한국어', 'English', '日本語'];
 
   void _showPicker({
     required BuildContext context,
@@ -506,7 +558,8 @@ class _BibleSettings extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 36, height: 4,
+                  width: 36,
+                  height: 4,
                   decoration: BoxDecoration(
                     color: cs.outline,
                     borderRadius: BorderRadius.circular(2),
@@ -514,34 +567,40 @@ class _BibleSettings extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(title,
-                  style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600,
-                      color: cs.onSurface)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: cs.onSurface,
+                ),
+              ),
               const SizedBox(height: 12),
-              ...items.map((item) => GestureDetector(
-                onTap: () {
-                  onSelect(item);
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(color: cs.outline, width: 0.5),
+              ...items.map(
+                (item) => GestureDetector(
+                  onTap: () {
+                    onSelect(item);
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: cs.outline, width: 0.5),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(item, style: tt.bodyMedium),
+                        if (selected == item)
+                          Icon(Icons.check, size: 18, color: cs.primary),
+                      ],
                     ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(item, style: tt.bodyMedium),
-                      if (selected == item)
-                        Icon(Icons.check, size: 18, color: cs.primary),
-                    ],
-                  ),
                 ),
-              )),
+              ),
             ],
           ),
         ),
@@ -551,7 +610,7 @@ class _BibleSettings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs       = Theme.of(context).colorScheme;
+    final cs = Theme.of(context).colorScheme;
     final settings = context.watch<ReadingSettings>();
 
     return _SettingsCard(
@@ -595,17 +654,17 @@ class _NotificationSettings extends StatefulWidget {
 }
 
 class _NotificationSettingsState extends State<_NotificationSettings> {
-  static const _kDailyVerse     = 'notif_daily_verse';
+  static const _kDailyVerse = 'notif_daily_verse';
   static const _kPrayerReminder = 'notif_prayer_reminder';
-  static const _kVerseHour      = 'notif_verse_hour';
-  static const _kVerseMinute    = 'notif_verse_minute';
-  static const _kPrayerHour     = 'notif_prayer_hour';
-  static const _kPrayerMinute   = 'notif_prayer_minute';
+  static const _kVerseHour = 'notif_verse_hour';
+  static const _kVerseMinute = 'notif_verse_minute';
+  static const _kPrayerHour = 'notif_prayer_hour';
+  static const _kPrayerMinute = 'notif_prayer_minute';
 
-  bool      _dailyVerse     = false;
-  bool      _prayerReminder = false;
-  TimeOfDay _verseTime      = const TimeOfDay(hour: 7,  minute: 0);
-  TimeOfDay _prayerTime     = const TimeOfDay(hour: 21, minute: 0);
+  bool _dailyVerse = false;
+  bool _prayerReminder = false;
+  TimeOfDay _verseTime = const TimeOfDay(hour: 7, minute: 0);
+  TimeOfDay _prayerTime = const TimeOfDay(hour: 21, minute: 0);
 
   @override
   void initState() {
@@ -616,14 +675,14 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
   Future<void> _loadPrefs() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _dailyVerse     = prefs.getBool(_kDailyVerse)     ?? false;
+      _dailyVerse = prefs.getBool(_kDailyVerse) ?? false;
       _prayerReminder = prefs.getBool(_kPrayerReminder) ?? false;
-      _verseTime  = TimeOfDay(
-        hour:   prefs.getInt(_kVerseHour)   ?? 7,
+      _verseTime = TimeOfDay(
+        hour: prefs.getInt(_kVerseHour) ?? 7,
         minute: prefs.getInt(_kVerseMinute) ?? 0,
       );
       _prayerTime = TimeOfDay(
-        hour:   prefs.getInt(_kPrayerHour)   ?? 21,
+        hour: prefs.getInt(_kPrayerHour) ?? 21,
         minute: prefs.getInt(_kPrayerMinute) ?? 0,
       );
     });
@@ -631,12 +690,12 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
 
   Future<void> _savePrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_kDailyVerse,     _dailyVerse);
+    await prefs.setBool(_kDailyVerse, _dailyVerse);
     await prefs.setBool(_kPrayerReminder, _prayerReminder);
-    await prefs.setInt(_kVerseHour,       _verseTime.hour);
-    await prefs.setInt(_kVerseMinute,     _verseTime.minute);
-    await prefs.setInt(_kPrayerHour,      _prayerTime.hour);
-    await prefs.setInt(_kPrayerMinute,    _prayerTime.minute);
+    await prefs.setInt(_kVerseHour, _verseTime.hour);
+    await prefs.setInt(_kVerseMinute, _verseTime.minute);
+    await prefs.setInt(_kPrayerHour, _prayerTime.hour);
+    await prefs.setInt(_kPrayerMinute, _prayerTime.minute);
   }
 
   Future<void> _pickTime(BuildContext context, bool isVerse) async {
@@ -711,9 +770,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
 
   void _showPermissionDenied() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('알림 권한이 꺼져 있어요. 기기 설정에서 알림을 허용해주세요.'),
-      ),
+      const SnackBar(content: Text('알림 권한이 꺼져 있어요. 기기 설정에서 알림을 허용해주세요.')),
     );
   }
 
@@ -727,9 +784,7 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
         _SettingsRow(
           icon: Icons.wb_sunny_outlined,
           label: '오늘의 말씀 알림',
-          subLabel: _dailyVerse
-              ? '매일 ${_verseTime.format(context)}'
-              : '꺼짐',
+          subLabel: _dailyVerse ? '매일 ${_verseTime.format(context)}' : '꺼짐',
           trailing: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -738,7 +793,9 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
                   onTap: () => _pickTime(context, true),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -746,8 +803,10 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
                     child: Text(
                       _verseTime.format(context),
                       style: TextStyle(
-                          fontSize: 12, color: cs.primary,
-                          fontWeight: FontWeight.w500),
+                        fontSize: 12,
+                        color: cs.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -776,7 +835,9 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
                   onTap: () => _pickTime(context, false),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 4),
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: cs.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(6),
@@ -784,8 +845,10 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
                     child: Text(
                       _prayerTime.format(context),
                       style: TextStyle(
-                          fontSize: 12, color: cs.primary,
-                          fontWeight: FontWeight.w500),
+                        fontSize: 12,
+                        color: cs.primary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
@@ -807,9 +870,9 @@ class _NotificationSettingsState extends State<_NotificationSettings> {
 class _AccountSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final cs        = Theme.of(context).colorScheme;
-    final tt        = Theme.of(context).textTheme;
-    final authProv  = context.watch<auth.AuthProvider>();
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final authProv = context.watch<auth.AuthProvider>();
 
     if (!authProv.isSignedIn) {
       return _SettingsCard(
@@ -820,22 +883,22 @@ class _AccountSection extends StatelessWidget {
             subLabel: '구글 계정으로 로그인하세요',
             trailing: Icon(Icons.chevron_right, size: 18, color: cs.outline),
             onTap: () async {
-            final ok = await authProv.signInWithGoogle();
-            if (!ok && context.mounted && authProv.errorMessage != null) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('로그인 실패: ${authProv.errorMessage}')),
-              );
-            }
-          },
+              final ok = await authProv.signInWithGoogle();
+              if (!ok && context.mounted && authProv.errorMessage != null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('로그인 실패: ${authProv.errorMessage}')),
+                );
+              }
+            },
           ),
         ],
       );
     }
 
-    final user       = authProv.user!;
-    final email      = user.email ?? '';
-    final name       = user.displayName ?? email;
-    final photoUrl   = user.photoURL;
+    final user = authProv.user!;
+    final email = user.email ?? '';
+    final name = user.displayName ?? email;
+    final photoUrl = user.photoURL;
 
     return _SettingsCard(
       children: [
@@ -847,8 +910,9 @@ class _AccountSection extends StatelessWidget {
               CircleAvatar(
                 radius: 18,
                 backgroundColor: cs.surfaceContainerHighest,
-                backgroundImage:
-                    photoUrl != null ? NetworkImage(photoUrl) : null,
+                backgroundImage: photoUrl != null
+                    ? NetworkImage(photoUrl)
+                    : null,
                 child: photoUrl == null
                     ? Icon(Icons.person_outline, size: 18, color: cs.primary)
                     : null,
@@ -858,7 +922,7 @@ class _AccountSection extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name,  style: tt.bodyMedium),
+                    Text(name, style: tt.bodyMedium),
                     Text(email, style: tt.labelMedium),
                   ],
                 ),
@@ -879,7 +943,9 @@ class _AccountSection extends StatelessWidget {
   }
 
   Future<void> _confirmSignOut(
-      BuildContext context, auth.AuthProvider authProv) async {
+    BuildContext context,
+    auth.AuthProvider authProv,
+  ) async {
     final cs = Theme.of(context).colorScheme;
     final confirmed = await showDialog<bool>(
       context: context,
@@ -895,9 +961,10 @@ class _AccountSection extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('로그아웃',
-                style: TextStyle(
-                    color: Colors.red, fontWeight: FontWeight.w600)),
+            child: Text(
+              '로그아웃',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+            ),
           ),
         ],
       ),
@@ -934,8 +1001,10 @@ class _AppInfo extends StatelessWidget {
               color: cs.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Text('최신 버전',
-                style: tt.labelSmall?.copyWith(color: cs.primary)),
+            child: Text(
+              '최신 버전',
+              style: tt.labelSmall?.copyWith(color: cs.primary),
+            ),
           ),
         ),
         _SettingsRow(
@@ -953,8 +1022,9 @@ class _AppInfo extends StatelessWidget {
           icon: Icons.share_outlined,
           label: '앱 공유하기',
           trailing: Icon(Icons.chevron_right, size: 18, color: cs.outline),
-          onTap: () => SharePlus.instance
-              .share(ShareParams(text: ConfigApiService().playStoreUrl)),
+          onTap: () => SharePlus.instance.share(
+            ShareParams(text: ConfigApiService().playStoreUrl),
+          ),
         ),
         _SettingsRow(
           icon: Icons.lock_outline,

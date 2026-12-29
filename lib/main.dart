@@ -21,25 +21,41 @@ void main() async {
 
   try {
     await Firebase.initializeApp();
-    // 앱 무결성 검증(App Check) — 위조된 요청으로부터 Cloud Functions를 보호한다.
-    // 디버그 빌드에서는 debug provider를 사용해야 개발 중에도 토큰이 발급된다.
-    // (콘솔의 App Check에 디버그 토큰을 등록해 두어야 함)
-    await FirebaseAppCheck.instance.activate(
-      providerAndroid: kDebugMode
-          ? const AndroidDebugProvider()
-          : const AndroidPlayIntegrityProvider(),
-      providerApple: kDebugMode
-          ? const AppleDebugProvider()
-          : const AppleAppAttestProvider(),
-    );
+  } catch (e, st) {
+    debugPrint('Firebase 초기화 오류: $e\n$st');
+  }
+
+  if (Firebase.apps.isNotEmpty) {
+    try {
+      // 앱 무결성 검증(App Check) — 위조된 요청으로부터 Cloud Functions를 보호한다.
+      // 디버그 빌드에서는 debug provider를 사용해야 개발 중에도 토큰이 발급된다.
+      // (콘솔의 App Check에 디버그 토큰을 등록해 두어야 함)
+      await FirebaseAppCheck.instance.activate(
+        providerAndroid: kDebugMode
+            ? const AndroidDebugProvider()
+            : const AndroidPlayIntegrityProvider(),
+        providerApple: kDebugMode
+            ? const AppleDebugProvider()
+            : const AppleAppAttestProvider(),
+      );
+    } catch (e, st) {
+      debugPrint('App Check 초기화 오류: $e\n$st');
+    }
     // Remote Config는 설정 화면 등 후속 화면에서만 쓰이므로
     // 시작 지연을 피하기 위해 await하지 않고 백그라운드로 로딩한다.
     ConfigApiService().getRemoteConfig();
+  }
+
+  try {
     await MobileAds.instance.initialize();
+  } catch (e, st) {
+    debugPrint('광고 초기화 오류: $e\n$st');
+  }
+
+  try {
     await NotificationService().init();
   } catch (e, st) {
-    // 초기화 일부가 실패해도 앱은 계속 실행되도록 한다.
-    debugPrint('앱 초기화 오류: $e\n$st');
+    debugPrint('알림 초기화 오류: $e\n$st');
   }
 
   // 성경 로컬 캐시(Hive)는 앱 동작에 필수이므로 실패 시 그대로 보고한다.

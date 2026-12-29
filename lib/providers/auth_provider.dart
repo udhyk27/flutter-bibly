@@ -1,21 +1,23 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class AuthProvider extends ChangeNotifier {
-  final _auth = FirebaseAuth.instance;
+  final FirebaseAuth? _auth;
   final _googleSignIn = GoogleSignIn();
 
   StreamSubscription<User?>? _authSub;
 
-  User? get user => _auth.currentUser;
+  User? get user => _auth?.currentUser;
   bool get isSignedIn => user != null;
 
-  AuthProvider() {
-    _authSub = _auth.authStateChanges().listen((_) => notifyListeners());
+  AuthProvider()
+    : _auth = Firebase.apps.isEmpty ? null : FirebaseAuth.instance {
+    _authSub = _auth?.authStateChanges().listen((_) => notifyListeners());
   }
 
   @override
@@ -28,6 +30,13 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   Future<bool> signInWithGoogle() async {
+    final auth = _auth;
+    if (auth == null) {
+      _errorMessage = '로그인 서비스를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.';
+      notifyListeners();
+      return false;
+    }
+
     try {
       _errorMessage = null;
       final googleUser = await _googleSignIn.signIn();
@@ -38,7 +47,7 @@ class AuthProvider extends ChangeNotifier {
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
       );
-      await _auth.signInWithCredential(credential);
+      await auth.signInWithCredential(credential);
       return true;
     } catch (e) {
       _errorMessage = _friendlyError(e);
@@ -73,7 +82,9 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
+    final auth = _auth;
+    if (auth == null) return;
     await _googleSignIn.signOut();
-    await _auth.signOut();
+    await auth.signOut();
   }
 }
