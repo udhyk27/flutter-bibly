@@ -17,7 +17,7 @@ void main() {
       expect(s.lineHeight, 1.9);
       expect(s.showVerseNum, true);
       expect(s.showHighlight, true);
-      expect(s.translation, '개역개정');
+      expect(s.translation, '개역성경');
       expect(s.language, '한국어');
     });
 
@@ -25,12 +25,12 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final s = ReadingSettings();
 
-      expect(s.bibleId, 'korean'); // 개역개정(기본)
+      expect(s.bibleId, 'korean'); // 개역성경(기본)
       s.setTranslation('KJV');
       expect(s.bibleId, 'kjv');
-      s.setTranslation('NIV');
+      s.setTranslation('WEB');
       expect(s.bibleId, 'web');
-      s.setTranslation('ESV');
+      s.setTranslation('ASV');
       expect(s.bibleId, 'asv');
     });
 
