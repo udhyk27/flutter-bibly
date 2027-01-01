@@ -104,7 +104,7 @@ class ReadingSettings extends ChangeNotifier {
     final translation = switch (v) {
       '한국어' => '개역성경',
       'English' => 'KJV',
-      '日本語' => '口語訳 (1954/1955)',
+      '日本語' => '文語訳 (1953)',
       _ => _translation,
     };
     if (_language == v && _translation == translation) return;
@@ -120,7 +120,8 @@ class ReadingSettings extends ChangeNotifier {
     '개역개정' || '개역한글' || '새번역' => '개역성경',
     'NIV' => 'WEB',
     'ESV' => 'ASV',
-    '개역성경' || 'KJV' || 'WEB' || 'ASV' || '口語訳 (1954/1955)' => value,
+    '口語訳 (1954/1955)' => '文語訳 (1953)',
+    '개역성경' || 'KJV' || 'WEB' || 'ASV' || '文語訳 (1953)' => value,
     _ => '개역성경',
   };
 
